@@ -148,7 +148,7 @@ jobs:
             --arg mc "$MC" \
             --argjson relations "$relations" \
             '{changelog: $changelog, changelogType: "markdown", releaseType: $type, displayName: $name,
-              gameVersionNames: [$mc, "NeoForge", "Client", "Server"],
+              gameVersionNames: [$mc, "NeoForge", "Java 25", "Client", "Server"],
               relations: {projects: $relations}}')
 
           curl -sS --fail-with-body -X POST \

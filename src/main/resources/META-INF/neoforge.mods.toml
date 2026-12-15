@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+issueTrackerURL = "https://github.com/AppliedEnergistics/Applied-Mekanistics/issues"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_load_version}"
+displayName = "${mod_named}"
+description = "${mod_description}"
+displayURL = "https://github.com/AppliedEnergistics/Applied-Mekanistics#readme"
+logoFile = "logo.png"
+authors = "${mod_authors}"
+
+[[mixins]]
+config = "appmek.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ae2"
+type = "required"
+versionRange = "[${ae2_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "mekanism"
+type = "required"
+versionRange = "[${mekanism_version},)"
+ordering = "AFTER"
+side = "BOTH"

@@ -1,0 +1,215 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mcversion + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    archivesName = mod_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+neoForge {
+    // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
+    version = neoversion
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            def world = findProperty('vm_world') ?: 'world'
+            if (world && file("run/saves/${world}").isDirectory()) {
+                programArguments.addAll '--quickPlaySingleplayer', world.toString()
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        clientData {
+            clientData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        serverData {
+            serverData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories {
+    mavenCentral()
+
+    // modern mekanism (servido por JitPack desde Modern-Mods/Modern-Mekanism)
+    maven {
+        name = "JitPack"
+        url = "https://jitpack.io"
+        content {
+            includeGroup "com.github.Modern-Mods"
+        }
+    }
+
+    maven {
+        name = "NeoForged"
+        url = "https://maven.neoforged.net/releases"
+        content {
+            includeGroup "org.appliedenergistics"
+        }
+    }
+
+    maven {
+        name = "Curse Maven"
+        url = "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+
+    // jei
+    maven {
+        name = "Jared maven"
+        url = "https://maven.blamejared.com"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
+        }
+    }
+
+    // rei
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me"
+        content {
+            includeGroupAndSubgroups "me.shedaniel"
+            includeGroupAndSubgroups "dev.architectury"
+        }
+    }
+
+    // rrv
+    maven {
+        name = "Cassian's Maven"
+        url = "https://maven.cassian.cc"
+        content {
+            includeGroupAndSubgroups "cc.cassian"
+        }
+    }
+}
+
+dependencies {
+    // ae2 (usamos internals de AE2, por eso no se usa el classifier api)
+    implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+    implementation "org.appliedenergistics:guideme:${guideme_version}"
+
+    // modern mekanism (api para compilar, all para el runtime de desarrollo)
+    compileOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:api"
+    runtimeOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:all"
+
+    // recipe viewer en dev (jei por defecto; jei | rei | rrv | none)
+    if (runtime_itemlist_mod == "jei") {
+        implementation "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
+    } else {
+        compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
+        if (runtime_itemlist_mod == "rei") {
+            runtimeOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
+        } else if (runtime_itemlist_mod == "rrv") {
+            runtimeOnly "cc.cassian.rrv:reliable-recipe-viewer-neoforge:${rrv_version}"
+        } else if (runtime_itemlist_mod != "none") {
+            throw new GradleException("Invalid runtime_itemlist_mod value: " + runtime_itemlist_mod)
+        }
+    }
+
+    // jade
+    compileOnly "curse.maven:jade-324717:${jade_id}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+        minecraft_version: mcversion,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neoversion,
+        neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_license: mod_license,
+        mod_name: mod_name,
+        mod_named: mod_named,
+        mod_version: mod_version,
+        mod_load_version: mod_load_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description,
+        ae2_version: ae2_version,
+        mekanism_version: mekanism_version,
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_name,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}

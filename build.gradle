@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version = mcversion + "-" + mod_version + "-" + tag_lanzador
@@ -45,15 +45,17 @@ neoForge {
 
         clientData {
             clientData()
-            programArguments.addAll '--mod', mod_id, '--all',
-                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+            programArguments.addAll '--mod', mod_id,
+                                    '--client',
+                                    '--output', file('src/generated/client/').getAbsolutePath(),
                                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
         serverData {
             serverData()
-            programArguments.addAll '--mod', mod_id, '--all',
-                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+            programArguments.addAll '--mod', mod_id,
+                                    '--server',
+                                    '--output', file('src/generated/server/').getAbsolutePath(),
                                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -70,7 +72,8 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+// Cada run de datos escribe en su propia carpeta: la cache de uno borraria los ficheros del otro.
+sourceSets.main.resources { srcDirs 'src/generated/client', 'src/generated/server' }
 
 repositories {
     mavenCentral()
@@ -135,9 +138,9 @@ dependencies {
     implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
     implementation "org.appliedenergistics:guideme:${guideme_version}"
 
-    // modern mekanism (api para compilar, all para el runtime de desarrollo)
+    // modern mekanism (api para compilar). Modern Mekanism solo esta publicado para 26.1.2: no hay build 26.2,
+    // asi que se compila contra la API 26.1.2 y NO se anade el runtime "all" (no arrancaria en 26.2)
     compileOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:api"
-    runtimeOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:all"
 
     // recipe viewer en dev (jei por defecto; jei | rei | rrv | none)
     if (runtime_itemlist_mod == "jei") {
@@ -177,6 +180,10 @@ tasks.withType(ProcessResources).configureEach {
     ]
 
     inputs.properties replaceProperties
+
+    // En 26.3 los dos runs de datos generan el mismo data/ (registros de datapack) y la misma cache.
+    exclude '.cache/**'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]

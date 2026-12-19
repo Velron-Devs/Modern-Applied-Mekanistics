@@ -3,14 +3,12 @@ package velrondevs.appmek.data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
@@ -31,8 +29,9 @@ import appeng.recipes.game.StorageCellUpgradeRecipe;
 
 public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
 
-    public RecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    /** En 26.3 las recetas son un registro de datapack: reciben los contextos de recetas y advancements. */
+    public RecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput);
     }
 
     @Override
@@ -142,23 +141,5 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
     }
 
     record CellUpgradeTier(String suffix, DeferredItem<Item> cell, ItemLike component) {
-    }
-
-    public static final class Runner extends net.minecraft.data.recipes.RecipeProvider.Runner {
-
-        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-            super(packOutput, registries);
-        }
-
-        @Override
-        protected net.minecraft.data.recipes.RecipeProvider createRecipeProvider(HolderLookup.Provider registries,
-                RecipeOutput output) {
-            return new RecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Applied Mekanistics Recipes";
-        }
     }
 }

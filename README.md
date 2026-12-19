@@ -4,11 +4,11 @@
 >
 > Since the mod is licensed under the [LGPLv3][lgpl], I am allowed to fork and update it.
 
-The official Mekanism support addon for AE2, ported to NeoForge 26.1.2.
+The official Mekanism support addon for AE2, ported to NeoForge 26.3.
 
 Use Mekanism resources through your ME network
 
-Available for Minecraft 26.1.2 (NeoForge), built on top of Applied Energistics 2 and Modern Mekanism.
+Available for Minecraft 26.3 (NeoForge), built on top of Applied Energistics 2 and Modern Mekanism.
 
 ## License
 

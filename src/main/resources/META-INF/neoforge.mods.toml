@@ -9,7 +9,7 @@ version = "${mod_load_version}"
 displayName = "${mod_named}"
 description = "${mod_description}"
 displayURL = "https://github.com/AppliedEnergistics/Applied-Mekanistics#readme"
-logoFile = "logo.png"
+iconFile = "logo.png"
 authors = "${mod_authors}"
 
 [[mixins]]

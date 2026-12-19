@@ -47,7 +47,9 @@ public class AppliedMekanistics {
         AMItems.initialize(bus);
         AMMenus.initialize();
 
-        bus.addListener(MekAE2DataGenerators::onGatherData);
+        bus.addListener(MekAE2DataGenerators::onGatherClientData);
+        bus.addListener(MekAE2DataGenerators::onGatherServerData);
+        bus.addListener(MekAE2DataGenerators::onGatherRegistryEntries);
 
         bus.addListener((RegisterEvent event) -> {
             if (!event.getRegistryKey().equals(AEKeyType.REGISTRY_KEY)) {

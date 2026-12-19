@@ -62,10 +62,8 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      # Modern Mekanism is resolved from JitPack (com.github.Modern-Mods:Modern-Mekanism), see build.gradle
-      - name: Generate data
-        run: ./gradlew runClientData
-
+      # Modern Mekanism only exists for 26.1.2, so there is no data generation run here: src/generated is committed
+      # and the build compiles against the Modern Mekanism 26.1.2 API from JitPack (see build.gradle and docs/PORTING.md)
       - name: Build
         run: ./gradlew build
 

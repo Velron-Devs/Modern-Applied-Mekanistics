@@ -205,6 +205,10 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
+            groupId = project.group
+            artifactId = project.base.archivesName.get()
+            // Same shape as the JitPack tag: <modversion>-<loader>-<mcversion>
+            version = "${mod_version}-${tag_lanzador.toLowerCase()}-${mcversion}"
         }
     }
     repositories {

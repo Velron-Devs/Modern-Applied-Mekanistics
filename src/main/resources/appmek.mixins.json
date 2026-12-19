@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8.5",
   "compatibilityLevel": "JAVA_21",
-  "package": "velrondev.appmek.mixin",
+  "package": "velrondevs.appmek.mixin",
   "mixins": ["CondenserMEStorageMixin", "MEInventoryHandlerMixin"],
   "injectors": {
     "defaultRequire": 1

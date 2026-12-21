@@ -17,5 +17,19 @@
   "item.appmek.portable_chemical_cell_64k": "64k Portable Chemical Cell",
   "item.appmek.portable_chemical_cell_256k": "256k Portable Chemical Cell",
 
-  "item.appmek.chemical_p2p_tunnel": "Chemical P2P Tunnel"
+  "item.appmek.chemical_p2p_tunnel": "Chemical P2P Tunnel",
+
+  "block.appmek.mekanistic_pattern_provider": "ME Mekanistic Pattern Provider",
+
+  "gui.appmek.mekanistic.tab": "Mekanistic Pattern",
+  "gui.appmek.mekanistic.tab.hint": "Processing pattern with a chosen insertion face for each input (Mekanistic Pattern Provider).",
+  "gui.appmek.mekanistic.face": "Insertion face: %s",
+  "gui.appmek.mekanistic.face.hint": "Click: next face. Right click: previous face.",
+  "gui.appmek.mekanistic.face.none": "Any (provider face)",
+  "gui.appmek.mekanistic.face.down": "Bottom",
+  "gui.appmek.mekanistic.face.up": "Top",
+  "gui.appmek.mekanistic.face.north": "North",
+  "gui.appmek.mekanistic.face.south": "South",
+  "gui.appmek.mekanistic.face.west": "West",
+  "gui.appmek.mekanistic.face.east": "East"
 }

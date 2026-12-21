@@ -19,6 +19,7 @@ import velrondevs.appmek.ae2.stack.MekanismExternalStorageStrategy;
 import velrondevs.appmek.ae2.stack.MekanismStackExportStrategy;
 import velrondevs.appmek.ae2.stack.MekanismStackImportStrategy;
 import velrondevs.appmek.data.MekAE2DataGenerators;
+import velrondevs.appmek.pattern.provider.MekanisticPatternProviderPart;
 import velrondevs.appmek.qio.QioSupport;
 
 import appeng.api.AECapabilities;
@@ -44,6 +45,8 @@ public class AppliedMekanistics {
     }
 
     public AppliedMekanistics(IEventBus bus) {
+        AMComponents.initialize(bus);
+        AMBlocks.initialize(bus);
         AMItems.initialize(bus);
         AMMenus.initialize();
 
@@ -68,6 +71,7 @@ public class AppliedMekanistics {
 
         bus.addListener(QioSupport::onBlockEntityCapability);
         bus.addListener(this::registerPartCapabilities);
+        bus.addListener(this::registerPatternProviderCapabilities);
 
         bus.addListener((FMLCommonSetupEvent event) -> {
             event.enqueueWork(this::initializeUpgrades);
@@ -78,6 +82,15 @@ public class AppliedMekanistics {
     private void registerPartCapabilities(RegisterPartCapabilitiesEvent event) {
         event.register(MekCapabilities.CHEMICAL.block(), (part, context) -> part.getExposedApi(),
                 ChemicalP2PTunnelPart.class);
+        event.register(AECapabilities.GENERIC_INTERNAL_INV, (part, context) -> part.getLogic().getReturnInv(),
+                MekanisticPatternProviderPart.class);
+    }
+
+    private void registerPatternProviderCapabilities(RegisterCapabilitiesEvent event) {
+        // Same capabilities as AE2's pattern provider block entity
+        event.registerBlockEntity(AECapabilities.GENERIC_INTERNAL_INV,
+                AMBlocks.MEKANISTIC_PATTERN_PROVIDER_ENTITY.get(),
+                (blockEntity, context) -> blockEntity.getLogic().getReturnInv());
     }
 
     private void registerGenericAdapters(RegisterCapabilitiesEvent event) {

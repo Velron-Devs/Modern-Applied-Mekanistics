@@ -17,5 +17,7 @@
   "item.appmek.portable_chemical_cell_64k": "Celda química portátil de 64k",
   "item.appmek.portable_chemical_cell_256k": "Celda química portátil de 256k",
 
-  "item.appmek.chemical_p2p_tunnel": "Túnel punto a punto químico"
+  "item.appmek.chemical_p2p_tunnel": "Túnel punto a punto químico",
+
+  "block.appmek.mekanistic_pattern_provider": "Proveedor de patrones mekanístico ME"
 }

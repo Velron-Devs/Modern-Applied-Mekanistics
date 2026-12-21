@@ -5,7 +5,7 @@ license = "${mod_license}"
 
 [[mods]]
 modId = "${mod_id}"
-version = "${mod_load_version}"
+version = "${mod_version}"
 displayName = "${mod_named}"
 description = "${mod_description}"
 displayURL = "https://github.com/AppliedEnergistics/Applied-Mekanistics#readme"

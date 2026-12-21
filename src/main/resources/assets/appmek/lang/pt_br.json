@@ -17,5 +17,7 @@
   "item.appmek.portable_chemical_cell_64k": "Célula de Armazenamento Portátil de 64k para Químicos",
   "item.appmek.portable_chemical_cell_256k": "Célula de Armazenamento Portátil de 256k para Químicos",
 
-  "item.appmek.chemical_p2p_tunnel": "Túnel P2P para Químicos"
+  "item.appmek.chemical_p2p_tunnel": "Túnel P2P para Químicos",
+
+  "block.appmek.mekanistic_pattern_provider": "Provedor de Padrões Mekanístico ME"
 }

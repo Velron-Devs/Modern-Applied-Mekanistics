@@ -26,6 +26,7 @@ import velrondevs.appmek.AppliedMekanistics;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
+import appeng.core.definitions.AEParts;
 import appeng.recipes.game.StorageCellDisassemblyRecipe;
 import appeng.recipes.game.StorageCellUpgradeRecipe;
 
@@ -76,6 +77,8 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                     .save(output);
         }
 
+        mekanisticPatternProvider();
+
         // Copied from ae2 UpgradeRecipes.java
         storageCellUpgradeRecipes(
                 List.of(
@@ -93,6 +96,33 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                         new CellUpgradeTier("64k", AMItems.PORTABLE_CHEMICAL_CELL_64K, AEItems.CELL_COMPONENT_64K),
                         new CellUpgradeTier("256k", AMItems.PORTABLE_CHEMICAL_CELL_256K, AEItems.CELL_COMPONENT_256K)),
                 List.of(AEBlocks.ME_CHEST, AEBlocks.ENERGY_CELL, AMItems.CHEMICAL_CELL_HOUSING));
+    }
+
+    /**
+     * Mekanism's steel casing is the shell of every Mekanism machine, so it is what turns an AE2 pattern provider into
+     * one that knows how to talk to them. Block and cable part are interchangeable, like AE2's.
+     */
+    private void mekanisticPatternProvider() {
+        var steelCasing = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("mekanism", "steel_casing"));
+
+        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
+                .requires(AEBlocks.PATTERN_PROVIDER)
+                .requires(steelCasing)
+                .unlockedBy("has_pattern_provider", has(AEBlocks.PATTERN_PROVIDER))
+                .save(output, key(AppliedMekanistics.id("mekanistic_pattern_provider")));
+        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
+                .requires(AEParts.PATTERN_PROVIDER)
+                .requires(steelCasing)
+                .unlockedBy("has_cable_pattern_provider", has(AEParts.PATTERN_PROVIDER))
+                .save(output, key(AppliedMekanistics.id("cable_mekanistic_pattern_provider")));
+        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
+                .requires(AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
+                .unlockedBy("has_cable_mekanistic_pattern_provider", has(AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get()))
+                .save(output, key(AppliedMekanistics.id("mekanistic_pattern_provider_from_part")));
+        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
+                .requires(AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
+                .unlockedBy("has_mekanistic_pattern_provider", has(AMItems.MEKANISTIC_PATTERN_PROVIDER.get()))
+                .save(output, key(AppliedMekanistics.id("cable_mekanistic_pattern_provider_from_block")));
     }
 
     private void storageCellUpgradeRecipes(List<CellUpgradeTier> tiers, List<ItemLike> additionalDisassemblyItems) {

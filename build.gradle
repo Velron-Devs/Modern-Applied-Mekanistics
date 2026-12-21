@@ -169,7 +169,6 @@ tasks.withType(ProcessResources).configureEach {
         mod_name: mod_name,
         mod_named: mod_named,
         mod_version: mod_version,
-        mod_load_version: mod_load_version,
         mod_authors: mod_authors,
         mod_description: mod_description,
         ae2_version: ae2_version,

@@ -17,5 +17,19 @@
   "item.appmek.portable_chemical_cell_64k": "Celda química portátil de 64k",
   "item.appmek.portable_chemical_cell_256k": "Celda química portátil de 256k",
 
-  "item.appmek.chemical_p2p_tunnel": "Túnel punto a punto químico"
+  "item.appmek.chemical_p2p_tunnel": "Túnel punto a punto químico",
+
+  "block.appmek.mekanistic_pattern_provider": "Proveedor de patrones mekanístico ME",
+
+  "gui.appmek.mekanistic.tab": "Patrón mekanístico",
+  "gui.appmek.mekanistic.tab.hint": "Patrón de procesamiento con una cara de inserción elegida para cada entrada (Proveedor de patrones mekanístico).",
+  "gui.appmek.mekanistic.face": "Cara de inserción: %s",
+  "gui.appmek.mekanistic.face.hint": "Clic: siguiente cara. Clic derecho: cara anterior.",
+  "gui.appmek.mekanistic.face.none": "Cualquiera (cara del proveedor)",
+  "gui.appmek.mekanistic.face.down": "Abajo",
+  "gui.appmek.mekanistic.face.up": "Arriba",
+  "gui.appmek.mekanistic.face.north": "Norte",
+  "gui.appmek.mekanistic.face.south": "Sur",
+  "gui.appmek.mekanistic.face.west": "Oeste",
+  "gui.appmek.mekanistic.face.east": "Este"
 }

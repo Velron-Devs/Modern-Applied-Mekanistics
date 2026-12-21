@@ -3,7 +3,8 @@
   "minVersion": "0.8.5",
   "compatibilityLevel": "JAVA_21",
   "package": "velrondevs.appmek.mixin",
-  "mixins": ["CondenserMEStorageMixin", "MEInventoryHandlerMixin"],
+  "mixins": ["CondenserMEStorageMixin", "MEInventoryHandlerMixin", "PatternProviderLogicMixin", "PatternEncodingLogicMixin", "PatternEncodingTermMenuMixin"],
+  "client": ["client.PatternEncodingTermScreenMixin", "client.ScreenStyleAccessor"],
   "injectors": {
     "defaultRequire": 1
   }

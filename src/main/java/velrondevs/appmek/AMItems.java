@@ -12,6 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import velrondevs.appmek.ae2.ChemicalP2PTunnelPart;
 import velrondevs.appmek.item.ChemicalPortableCellItem;
 import velrondevs.appmek.item.ChemicalStorageCell;
+import velrondevs.appmek.pattern.provider.MekanisticPatternProviderPart;
 
 import appeng.block.AEBaseBlock;
 import appeng.block.AEBaseBlockItem;
@@ -80,6 +81,16 @@ public class AMItems {
     public static final DeferredItem<PartItem<ChemicalP2PTunnelPart>> CHEMICAL_P2P_TUNNEL = ITEMS.registerItem(
             "chemical_p2p_tunnel",
             properties -> new PartItem<>(properties, ChemicalP2PTunnelPart.class, ChemicalP2PTunnelPart::new));
+
+    public static final DeferredItem<AEBaseBlockItem> MEKANISTIC_PATTERN_PROVIDER = ITEMS.registerItem(
+            "mekanistic_pattern_provider",
+            properties -> new AEBaseBlockItem(AMBlocks.MEKANISTIC_PATTERN_PROVIDER.get(),
+                    properties.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<PartItem<MekanisticPatternProviderPart>> MEKANISTIC_PATTERN_PROVIDER_PART = ITEMS
+            .registerItem("cable_mekanistic_pattern_provider", properties -> new PartItem<>(
+                    properties.overrideDescription("block.appmek.mekanistic_pattern_provider"),
+                    MekanisticPatternProviderPart.class, MekanisticPatternProviderPart::new));
 
     private static DeferredItem<Item> registerCell(String name, StorageTier tier) {
         return ITEMS.registerItem(name, properties -> new ChemicalStorageCell(properties.stacksTo(1), tier));

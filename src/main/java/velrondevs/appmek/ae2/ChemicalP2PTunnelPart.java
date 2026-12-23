@@ -1,22 +1,39 @@
 package velrondevs.appmek.ae2;
 
+import java.util.List;
+
+import velrondevs.appmek.AppliedMekanistics;
 import velrondevs.appmek.MekCapabilities;
 import mekanism.api.Action;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
 
 import appeng.api.parts.IPartItem;
+import appeng.api.parts.IPartModel;
+import appeng.items.parts.PartModels;
 import appeng.parts.p2p.CapabilityP2PTunnelPart;
+import appeng.parts.p2p.P2PModels;
 
 public class ChemicalP2PTunnelPart extends CapabilityP2PTunnelPart<ChemicalP2PTunnelPart, IChemicalHandler> {
 
+    private static final P2PModels MODELS = new P2PModels(AppliedMekanistics.id("part/chemical_p2p_tunnel"));
     private static final IChemicalHandler NULL_CHEMICAL_HANDLER = new NullChemicalHandler();
+
+    @PartModels
+    public static List<IPartModel> getModels() {
+        return MODELS.getModels();
+    }
 
     public ChemicalP2PTunnelPart(IPartItem<?> partItem) {
         super(partItem, MekCapabilities.CHEMICAL.block());
         inputHandler = new InputChemicalHandler();
         outputHandler = new OutputChemicalHandler();
         emptyHandler = NULL_CHEMICAL_HANDLER;
+    }
+
+    @Override
+    public IPartModel getStaticModels() {
+        return MODELS.getModel(this.isPowered(), this.isActive());
     }
 
     private class InputChemicalHandler implements IChemicalHandler {

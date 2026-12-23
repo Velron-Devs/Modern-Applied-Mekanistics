@@ -29,7 +29,7 @@ public record ChemicalHandlerFacade(IChemicalHandler handler, boolean extractabl
         }
 
         var inserted = amount - handler
-                .insertChemical(key.withAmount(amount), Action.get(mode == Actionable.MODULATE)).getAmount();
+                .insertChemical(key.withAmount(amount), Action.fromFluidAction(mode.getFluidAction())).getAmount();
 
         if (inserted > 0 && mode == Actionable.MODULATE) {
             this.changeListener.run();
@@ -44,7 +44,7 @@ public record ChemicalHandlerFacade(IChemicalHandler handler, boolean extractabl
             return 0;
         }
 
-        var extracted = handler.extractChemical(key.withAmount(amount), Action.get(mode == Actionable.MODULATE))
+        var extracted = handler.extractChemical(key.withAmount(amount), Action.fromFluidAction(mode.getFluidAction()))
                 .getAmount();
 
         if (extracted > 0 && mode == Actionable.MODULATE) {

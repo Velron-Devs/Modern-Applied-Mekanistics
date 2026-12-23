@@ -1,107 +1,92 @@
 package velrondevs.appmek.data;
 
-import java.util.Optional;
-
-import net.minecraft.client.color.item.Constant;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.model.ItemModelUtils;
-import net.minecraft.client.data.models.model.ModelTemplate;
-import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.client.data.models.model.TextureMapping;
-import net.minecraft.client.data.models.model.TextureSlot;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import velrondevs.appmek.AMItems;
 import velrondevs.appmek.AppliedMekanistics;
 
-import appeng.client.api.model.parts.StaticPartModel;
-import appeng.client.item.PortableCellColorTintSource;
-import appeng.client.item.StorageCellStateTintSource;
-import appeng.client.model.P2PFrequencyPartModel;
-import appeng.client.model.StatusIndicatorPartModel;
 import appeng.core.AppEng;
-import appeng.datagen.providers.models.ModelSubProvider;
-import appeng.datagen.providers.models.PartModelOutput;
 
-public class ItemModelProvider extends ModelSubProvider {
+public class ItemModelProvider extends net.neoforged.neoforge.client.model.generators.ItemModelProvider {
 
-    private static final TextureSlot TYPE = TextureSlot.create("type");
-    private static final TextureSlot LAYER3 = TextureSlot.create("layer3");
-    private static final ModelTemplate FOUR_LAYERED_ITEM = ModelTemplates.createItem("generated", TextureSlot.LAYER0,
-            TextureSlot.LAYER1, TextureSlot.LAYER2, LAYER3);
-    private static final ModelTemplate P2P_TUNNEL_PART = new ModelTemplate(
-            Optional.of(AppEng.makeId("part/p2p_tunnel_base")), Optional.empty(), TYPE);
+    private static final ResourceLocation P2P_TUNNEL_BASE_ITEM = AppEng.makeId("item/p2p_tunnel_base");
+    private static final ResourceLocation P2P_TUNNEL_BASE_PART = AppEng.makeId("part/p2p/p2p_tunnel_base");
+    private static final ResourceLocation STORAGE_CELL_LED = AppEng.makeId("item/storage_cell_led");
+    private static final ResourceLocation PORTABLE_CELL_LED = AppEng.makeId("item/portable_cell_led");
+    private static final ResourceLocation PORTABLE_CELL_FIELD = AppEng.makeId("item/portable_cell_screen");
+    private static final ResourceLocation P2P_TUNNEL = AppliedMekanistics.id("part/p2p_tunnel_chemical");
+    private static final ResourceLocation CABLE_INTERFACE_ITEM = AppEng.makeId("item/cable_interface");
+    private static final ResourceLocation PATTERN_PROVIDER_PART_BASE = AppEng.makeId("part/pattern_provider_base");
+    private static final ResourceLocation MONITOR_SIDES_STATUS = AppEng.makeId("part/monitor_sides_status");
+    private static final ResourceLocation MEKANISTIC_BLOCK = AppliedMekanistics.id("block/mekanistic_pattern_provider");
 
-    private static final Identifier P2P_TUNNEL_TEXTURE = AppliedMekanistics.id("part/p2p_tunnel_chemical");
+    public ItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, AppliedMekanistics.ID, existingFileHelper);
 
-    public ItemModelProvider(BlockModelGenerators blockModels, ItemModelGenerators itemModels,
-            PartModelOutput partModels) {
-        super(blockModels, itemModels, partModels);
+        existingFileHelper.trackGenerated(P2P_TUNNEL_BASE_ITEM, MODEL);
+        existingFileHelper.trackGenerated(P2P_TUNNEL_BASE_PART, MODEL);
+        existingFileHelper.trackGenerated(STORAGE_CELL_LED, TEXTURE);
+        existingFileHelper.trackGenerated(PORTABLE_CELL_LED, TEXTURE);
+        existingFileHelper.trackGenerated(PORTABLE_CELL_FIELD, TEXTURE);
+        existingFileHelper.trackGenerated(CABLE_INTERFACE_ITEM, MODEL);
+        existingFileHelper.trackGenerated(PATTERN_PROVIDER_PART_BASE, MODEL);
+        existingFileHelper.trackGenerated(MONITOR_SIDES_STATUS, TEXTURE);
+        existingFileHelper.trackGenerated(MEKANISTIC_BLOCK, MODEL);
     }
 
     @Override
-    protected void register() {
-        itemModels.generateFlatItem(AMItems.CHEMICAL_CELL_HOUSING.get(), ModelTemplates.FLAT_ITEM);
+    protected void registerModels() {
+        var housing = AMItems.CHEMICAL_CELL_HOUSING;
+
+        withExistingParent(housing.getId().getPath(), mcLoc("item/generated"))
+                .texture("layer0", AppliedMekanistics.id("item/" + housing.getId().getPath()));
 
         for (var tier : AMItems.Tier.values()) {
-            storageCell(AMItems.get(tier).get());
-            portableCell(AMItems.getPortableCell(tier).get());
+            var cell = AMItems.get(tier);
+            var portableCell = AMItems.getPortableCell(tier);
+            cell(cell, "item/" + cell.getId().getPath());
+            portableCell(portableCell, "item/" + portableCell.getId().getPath());
         }
 
-        p2pTunnel();
+        withExistingParent("item/chemical_p2p_tunnel", P2P_TUNNEL_BASE_ITEM)
+                .texture("type", P2P_TUNNEL);
+        withExistingParent("part/chemical_p2p_tunnel", P2P_TUNNEL_BASE_PART)
+                .texture("type", P2P_TUNNEL);
+
+        mekanisticPatternProvider();
     }
 
-    private void storageCell(Item cell) {
-        var model = itemModels.generateLayeredItem(
-                cell,
-                new Material(itemTexture(cell)),
-                new Material(AppEng.makeId("item/storage_cell_led")));
-        itemModels.itemModelOutput.accept(cell, ItemModelUtils.tintedModel(
-                model,
-                new Constant(-1),
-                new StorageCellStateTintSource()));
+    private void mekanisticPatternProvider() {
+        withExistingParent("item/mekanistic_pattern_provider", MEKANISTIC_BLOCK);
+
+        withExistingParent("item/cable_mekanistic_pattern_provider", CABLE_INTERFACE_ITEM)
+                .texture("back", AppliedMekanistics.id("part/mekanistic_pattern_provider_back"))
+                .texture("front", AppliedMekanistics.id("part/mekanistic_pattern_provider"))
+                .texture("particle", AppliedMekanistics.id("part/mekanistic_pattern_provider"))
+                .texture("sides", AppliedMekanistics.id("part/mekanistic_pattern_provider_sides"));
+
+        withExistingParent("part/mekanistic_pattern_provider_base", PATTERN_PROVIDER_PART_BASE)
+                .texture("back", AppliedMekanistics.id("part/mekanistic_pattern_provider_back"))
+                .texture("front", AppliedMekanistics.id("part/mekanistic_pattern_provider"))
+                .texture("particle", AppliedMekanistics.id("part/mekanistic_pattern_provider_back"))
+                .texture("sides", AppliedMekanistics.id("part/mekanistic_pattern_provider_sides"))
+                .texture("sidesStatus", MONITOR_SIDES_STATUS);
     }
 
-    private void portableCell(Item cell) {
-        var model = FOUR_LAYERED_ITEM.create(
-                cell,
-                TextureMapping.layered(
-                        new Material(AppliedMekanistics.id("item/portable_chemical_cell_housing")),
-                        new Material(AppEng.makeId("item/portable_cell_led")),
-                        new Material(AppEng.makeId("item/portable_cell_screen")))
-                        .put(LAYER3, new Material(itemTexture(cell))),
-                modelOutput);
-        itemModels.itemModelOutput.accept(cell, ItemModelUtils.tintedModel(
-                model,
-                new Constant(-1),
-                new StorageCellStateTintSource(),
-                new PortableCellColorTintSource()));
+    private void cell(DeferredItem<?> cell, String background) {
+        withExistingParent(cell.getId().getPath(), mcLoc("item/generated"))
+                .texture("layer0", AppliedMekanistics.id(background))
+                .texture("layer1", STORAGE_CELL_LED);
     }
 
-    private void p2pTunnel() {
-        var tunnel = AMItems.CHEMICAL_P2P_TUNNEL.get();
-        var textures = new TextureMapping().put(TYPE, new Material(P2P_TUNNEL_TEXTURE));
-
-        var itemModel = ModelTemplates.createItem("ae2:p2p_tunnel_base", TYPE)
-                .create(tunnel, textures, modelOutput);
-        blockModels.registerSimpleItemModel(tunnel, itemModel);
-
-        var partModel = P2P_TUNNEL_PART.create(AppliedMekanistics.id("part/chemical_p2p_tunnel"), textures,
-                modelOutput);
-        partModels.composite(tunnel,
-                new StaticPartModel.Unbaked(partModel),
-                new P2PFrequencyPartModel.Unbaked(),
-                new StatusIndicatorPartModel.Unbaked(
-                        AppEng.makeId("part/p2p_tunnel_status_has_channel"),
-                        AppEng.makeId("part/p2p_tunnel_status_on"),
-                        AppEng.makeId("part/p2p_tunnel_status_off")));
-    }
-
-    private static Identifier itemTexture(Item item) {
-        return AppliedMekanistics.id("item/" + BuiltInRegistries.ITEM.getKey(item).getPath());
+    private void portableCell(DeferredItem<?> portable, String background) {
+        withExistingParent(portable.getId().getPath(), mcLoc("item/generated"))
+                .texture("layer0", AppliedMekanistics.id("item/portable_chemical_cell_housing"))
+                .texture("layer1", PORTABLE_CELL_LED)
+                .texture("layer2", PORTABLE_CELL_FIELD)
+                .texture("layer3", AppliedMekanistics.id(background));
     }
 }

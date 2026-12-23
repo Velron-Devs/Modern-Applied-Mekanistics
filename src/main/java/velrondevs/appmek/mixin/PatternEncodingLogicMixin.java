@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 import velrondevs.appmek.AMComponents;
 import velrondevs.appmek.pattern.PatternFaces;
@@ -126,19 +126,20 @@ public abstract class PatternEncodingLogicMixin implements PatternFacesLogic {
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"))
-    private void appmek$read(ValueInput data, CallbackInfo ci) {
+    private void appmek$read(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         java.util.Arrays.fill(appmek$faces, PatternFaces.NONE);
-        data.getIntArray("appmekFaces").ifPresent(stored -> {
+        if (data.contains("appmekFaces")) {
+            var stored = data.getIntArray("appmekFaces");
             for (int slot = 0; slot < appmek$faces.length && slot < stored.length; slot++) {
                 appmek$faces[slot] = PatternFacesTerminal.isValidFace(stored[slot]) ? stored[slot]
                         : PatternFaces.NONE;
             }
-        });
-        appmek$mekanistic = data.getBooleanOr("appmekMekanistic", false) && getMode() == EncodingMode.PROCESSING;
+        }
+        appmek$mekanistic = data.getBoolean("appmekMekanistic") && getMode() == EncodingMode.PROCESSING;
     }
 
     @Inject(method = "writeToNBT", at = @At("TAIL"))
-    private void appmek$write(ValueOutput output, CallbackInfo ci) {
+    private void appmek$write(CompoundTag output, HolderLookup.Provider registries, CallbackInfo ci) {
         output.putIntArray("appmekFaces", appmek$faces.clone());
         output.putBoolean("appmekMekanistic", appmek$mekanistic);
     }

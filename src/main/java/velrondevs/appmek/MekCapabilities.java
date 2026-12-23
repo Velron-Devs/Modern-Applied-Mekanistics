@@ -3,7 +3,7 @@ package velrondevs.appmek;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 
@@ -15,16 +15,16 @@ public class MekCapabilities {
     private MekCapabilities() {
     }
 
-    public static final CapSet<IChemicalHandler> CHEMICAL = new CapSet<>(id("chemical_handler"),
+    public static final CapSet<IChemicalHandler> CHEMICAL = new CapSet<>(rl("chemical_handler"),
             IChemicalHandler.class);
 
-    public record CapSet<T>(BlockCapability<T, @Nullable Direction> block, ItemCapability<T, @Nullable Void> item) {
-        public CapSet(Identifier name, Class<T> handlerClass) {
+    public record CapSet<T>(BlockCapability<T, @Nullable Direction> block, ItemCapability<T, Void> item) {
+        public CapSet(ResourceLocation name, Class<T> handlerClass) {
             this(BlockCapability.createSided(name, handlerClass), ItemCapability.createVoid(name, handlerClass));
         }
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, path);
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, path);
     }
 }

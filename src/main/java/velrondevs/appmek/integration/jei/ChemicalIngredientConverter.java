@@ -8,9 +8,9 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.integration.jei.IMekanismJEIHelper;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
+import tamaized.ae2jeiintegration.api.integrations.jei.IngredientConverter;
 
 import appeng.api.stacks.GenericStack;
-import appeng.client.api.integrations.jei.IngredientConverter;
 
 public class ChemicalIngredientConverter implements IngredientConverter<ChemicalStack> {
     private final IIngredientType<ChemicalStack> ingredientType;

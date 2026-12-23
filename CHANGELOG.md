@@ -1,11 +1,12 @@
 ## 1.0.1
 
 ### Changes
+- Backport to Minecraft 1.21.1 (NeoForge 21.1.250, Java 21) on top of Applied Energistics 2 19.2.20: Mekanistic Pattern Provider (block and part) and the face selection of the Pattern Encoding Terminal are included, nothing was left out.
 - New Mekanistic Pattern Provider (block and cable part): works like AE2's Pattern Provider, but a processing pattern can choose the face of the target machine each input is inserted through. Made for normal Mekanism machines with per-side configuration.
 - Pattern Encoding Terminal: new radiation-green button, only in Processing mode and with no extra item, to choose the face of each input. The choice is saved in the pattern itself; normal providers ignore it.
 - Green radiation textures for the new provider (block, part and item).
 - Package renamed to `velrondevs.appmek`.
-- Development now runs on Modern Mekanism 10.8.7, which accepts Applied Mekanistics 1.0.0 or higher.
+- Development now runs on Modern Mekanism 10.8.0, which accepts Applied Mekanistics 1.0.0 or higher.
 
 ## 1.0.0
 

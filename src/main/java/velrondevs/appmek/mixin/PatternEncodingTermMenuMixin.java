@@ -64,7 +64,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu impleme
     private void appmek$registerActions(MenuType<?> menuType, int id, Inventory ip, IPatternTerminalMenuHost host,
             boolean bindInventory, CallbackInfo ci) {
         registerClientAction(PatternFacesTerminal.ACTION_SET_MEKANISTIC, this::appmek$handleSetMekanistic);
-        registerClientAction(PatternFacesTerminal.ACTION_SET_FACE, PatternFacesTerminal.FACE_CODEC,
+        registerClientAction(PatternFacesTerminal.ACTION_SET_FACE, Integer.class,
                 this::appmek$handleSetFace);
     }
 

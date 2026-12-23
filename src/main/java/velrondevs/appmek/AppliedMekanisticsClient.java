@@ -1,42 +1,36 @@
 package velrondevs.appmek;
 
-import net.neoforged.api.distmarker.Dist;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.util.FastColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.InitializeClientRegistriesEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 import velrondevs.appmek.ae2.AMChemicalStackRenderer;
 
-import appeng.api.client.StorageCellModels;
-import appeng.client.InitScreens;
-import appeng.client.gui.me.common.MEStorageScreen;
-import appeng.menu.me.common.MEStorageMenu;
+import appeng.api.util.AEColor;
+import appeng.client.render.StaticItemColor;
+import appeng.items.storage.BasicStorageCell;
+import appeng.items.tools.powered.PortableCellItem;
 
-@Mod(value = AppliedMekanistics.ID, dist = Dist.CLIENT)
 public class AppliedMekanisticsClient {
 
-    public AppliedMekanisticsClient(IEventBus bus) {
-        bus.addListener(AppliedMekanisticsClient::registerScreens);
-        bus.addListener(AppliedMekanisticsClient::registerCellModels);
+    public static void initialize(IEventBus bus) {
+        bus.addListener(AppliedMekanisticsClient::registerItemColors);
         AMChemicalStackRenderer.initialize(bus);
     }
 
-    @SuppressWarnings("RedundantTypeArguments")
-    private static void registerScreens(RegisterMenuScreensEvent event) {
-        InitScreens.<MEStorageMenu, MEStorageScreen<MEStorageMenu>>register(event,
-                AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, MEStorageScreen::new,
-                "/screens/terminals/portable_chemical_cell.json");
-    }
+    private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        ItemColor cells = (stack, tintIndex) -> {
+            return FastColor.ARGB32.opaque(BasicStorageCell.getColor(stack, tintIndex));
+        };
+        ItemColor portableCells = (stack, tintIndex) -> {
+            return FastColor.ARGB32.opaque(PortableCellItem.getColor(stack, tintIndex));
+        };
+        event.register(new StaticItemColor(AEColor.TRANSPARENT), AMItems.MEKANISTIC_PATTERN_PROVIDER_PART);
 
-    private static void registerCellModels(InitializeClientRegistriesEvent event) {
         for (var tier : AMItems.Tier.values()) {
-            var cell = AMItems.get(tier);
-            var portable = AMItems.getPortableCell(tier);
-            var model = AppliedMekanistics.id("block/drive/cells/" + cell.getId().getPath());
-
-            StorageCellModels.registerModel(cell, model);
-            StorageCellModels.registerModel(portable, model);
+            event.register(cells, AMItems.get(tier)::get);
+            event.register(portableCells, AMItems.getPortableCell(tier)::get);
         }
     }
 }

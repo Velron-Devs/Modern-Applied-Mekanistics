@@ -10,15 +10,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
@@ -69,18 +71,21 @@ public class MekanismKey extends AEKey {
     }
 
     @Nullable
-    public static MekanismKey fromTag(ValueInput input) {
+    public static MekanismKey fromTag(HolderLookup.Provider registries, CompoundTag tag) {
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+
         try {
-            return input.read(MAP_CODEC).orElseThrow();
+            return CODEC.decode(ops, tag).getOrThrow().getFirst();
         } catch (Exception e) {
-            AELog.debug("Tried to load an invalid chemical key from NBT: %s", input, e);
+            AELog.debug("Tried to load an invalid chemical key from NBT: %s", tag, e);
             return null;
         }
     }
 
     @Override
-    public void toTag(ValueOutput output) {
-        output.store(MAP_CODEC, this);
+    public CompoundTag toTag(HolderLookup.Provider registries) {
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        return (CompoundTag) CODEC.encodeStart(ops, this).getOrThrow();
     }
 
     @Override
@@ -89,13 +94,13 @@ public class MekanismKey extends AEKey {
     }
 
     @Override
-    public Identifier getId() {
-        return stack.getChemicalHolder().getKey().identifier();
+    public ResourceLocation getId() {
+        return stack.getChemicalHolder().getKey().location();
     }
 
     @Override
     public void addDrops(long amount, List<ItemStack> drops, Level level, BlockPos pos) {
-        IRadiationManager.INSTANCE.dumpRadiation(level, pos, withAmount(amount));
+        IRadiationManager.INSTANCE.dumpRadiation(GlobalPos.of(level.dimension(), pos), withAmount(amount));
     }
 
     @Override

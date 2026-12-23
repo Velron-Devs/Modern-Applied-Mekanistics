@@ -9,7 +9,7 @@ import appeng.block.crafting.PatternProviderBlock;
  */
 public class MekanisticPatternProviderBlock extends PatternProviderBlock {
 
-    public MekanisticPatternProviderBlock(Properties properties) {
-        super(properties);
+    public MekanisticPatternProviderBlock() {
+        super();
     }
 }

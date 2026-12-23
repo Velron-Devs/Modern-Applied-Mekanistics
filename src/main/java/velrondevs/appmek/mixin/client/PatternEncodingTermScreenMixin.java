@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -114,9 +114,9 @@ public abstract class PatternEncodingTermScreenMixin<C extends PatternEncodingTe
      * next face, right click: previous one) instead of clearing it.
      */
     @Override
-    protected void slotClicked(@Nullable Slot slot, int slotIdx, int mouseButton, ContainerInput clickType) {
+    protected void slotClicked(@Nullable Slot slot, int slotIdx, int mouseButton, ClickType clickType) {
         var index = appmek$inputIndex(slot);
-        if (index >= 0 && clickType == ContainerInput.PICKUP && (mouseButton == 0 || mouseButton == 1)
+        if (index >= 0 && clickType == ClickType.PICKUP && (mouseButton == 0 || mouseButton == 1)
                 && menu.getCarried().isEmpty() && slot.hasItem()) {
             var face = PatternFacesTerminal.cycle(appmek$facesMenu().appmek$getFace(index), mouseButton == 1);
             appmek$facesMenu().appmek$requestFace(index, face);
@@ -125,8 +125,8 @@ public abstract class PatternEncodingTermScreenMixin<C extends PatternEncodingTe
         super.slotClicked(slot, slotIdx, mouseButton, clickType);
     }
 
-    @Inject(method = "extractSlot", at = @At("TAIL"))
-    private void appmek$drawFace(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+    @Inject(method = "renderSlot", at = @At("TAIL"))
+    private void appmek$drawFace(GuiGraphics guiGraphics, Slot slot, CallbackInfo ci) {
         var index = appmek$inputIndex(slot);
         if (index < 0 || !slot.isActive() || !slot.hasItem()) {
             return;
@@ -139,10 +139,12 @@ public abstract class PatternEncodingTermScreenMixin<C extends PatternEncodingTe
 
         int x = slot.x;
         int y = slot.y;
-        guiGraphics.nextStratum();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0, 0, 300);
         guiGraphics.fill(x, y, x + 8, y + 9, border);
         guiGraphics.fill(x + 1, y + 1, x + 7, y + 8, background);
-        guiGraphics.text(font, label, x + 1 + (6 - font.width(label)) / 2, y + 1, 0xFFFFFFFF, false);
+        guiGraphics.drawString(font, label, x + 1 + (6 - font.width(label)) / 2, y + 1, 0xFFFFFFFF, false);
+        guiGraphics.pose().popPose();
     }
 
     @Unique

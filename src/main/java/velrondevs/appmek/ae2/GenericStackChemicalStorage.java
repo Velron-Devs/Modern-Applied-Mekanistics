@@ -54,7 +54,7 @@ public class GenericStackChemicalStorage implements IChemicalHandler {
         }
 
         var remainder = stack.getAmount()
-                - inv.insert(tank, what, stack.getAmount(), toActionable(action));
+                - inv.insert(tank, what, stack.getAmount(), Actionable.of(action.toFluidAction()));
 
         if (remainder == 0) {
             return ChemicalStack.EMPTY;
@@ -69,16 +69,12 @@ public class GenericStackChemicalStorage implements IChemicalHandler {
             return ChemicalStack.EMPTY;
         }
 
-        var extracted = inv.extract(tank, what, amount, toActionable(action));
+        var extracted = inv.extract(tank, what, amount, Actionable.of(action.toFluidAction()));
 
         if (extracted == 0) {
             return ChemicalStack.EMPTY;
         }
 
         return what.withAmount(extracted);
-    }
-
-    private static Actionable toActionable(Action action) {
-        return action.execute() ? Actionable.MODULATE : Actionable.SIMULATE;
     }
 }

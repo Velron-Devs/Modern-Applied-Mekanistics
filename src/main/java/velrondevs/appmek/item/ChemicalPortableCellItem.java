@@ -2,7 +2,7 @@ package velrondevs.appmek.item;
 
 import java.util.Objects;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,7 +32,7 @@ public class ChemicalPortableCellItem extends PortableCellItem {
     }
 
     @Override
-    public Identifier getRecipeId() {
+    public ResourceLocation getRecipeId() {
         return Objects.requireNonNull(getRegistryName());
     }
 }

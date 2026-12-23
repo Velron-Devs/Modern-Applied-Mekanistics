@@ -4,12 +4,15 @@ import java.util.function.Function;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -18,14 +21,15 @@ import velrondevs.appmek.ae2.*;
 import velrondevs.appmek.ae2.stack.MekanismExternalStorageStrategy;
 import velrondevs.appmek.ae2.stack.MekanismStackExportStrategy;
 import velrondevs.appmek.ae2.stack.MekanismStackImportStrategy;
-import velrondevs.appmek.data.MekAE2DataGenerators;
 import velrondevs.appmek.pattern.provider.MekanisticPatternProviderPart;
+import velrondevs.appmek.data.MekAE2DataGenerators;
 import velrondevs.appmek.qio.QioSupport;
 
 import appeng.api.AECapabilities;
 import appeng.api.behaviors.ContainerItemStrategy;
 import appeng.api.behaviors.GenericInternalInventory;
 import appeng.api.behaviors.GenericSlotCapacities;
+import appeng.api.client.StorageCellModels;
 import appeng.api.features.P2PTunnelAttunement;
 import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import appeng.api.stacks.AEKeyType;
@@ -40,20 +44,20 @@ public class AppliedMekanistics {
 
     public static final String ID = "appmek";
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
     }
 
     public AppliedMekanistics(IEventBus bus) {
         AMComponents.initialize(bus);
         AMBlocks.initialize(bus);
         AMItems.initialize(bus);
-        AMMenus.initialize();
+        AMMenus.initialize(bus);
 
         bus.addListener(MekAE2DataGenerators::onGatherData);
 
         bus.addListener((RegisterEvent event) -> {
-            if (!event.getRegistryKey().equals(AEKeyType.REGISTRY_KEY)) {
+            if (!event.getRegistryKey().equals(Registries.BLOCK)) {
                 return;
             }
 
@@ -74,9 +78,14 @@ public class AppliedMekanistics {
         bus.addListener(this::registerPatternProviderCapabilities);
 
         bus.addListener((FMLCommonSetupEvent event) -> {
+            event.enqueueWork(this::initializeModels);
             event.enqueueWork(this::initializeUpgrades);
             event.enqueueWork(this::initializeAttunement);
         });
+
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            AppliedMekanisticsClient.initialize(bus);
+        }
     }
 
     private void registerPartCapabilities(RegisterPartCapabilitiesEvent event) {
@@ -102,6 +111,17 @@ public class AppliedMekanistics {
         }
     }
 
+    private void initializeModels() {
+        for (var tier : AMItems.Tier.values()) {
+            var cell = AMItems.get(tier);
+            var portable = AMItems.getPortableCell(tier);
+            var path = cell.getId().getPath();
+
+            StorageCellModels.registerModel(cell.get(), id("block/drive/cells/" + path));
+            StorageCellModels.registerModel(portable.get(), id("block/drive/cells/" + path));
+        }
+    }
+
     private void initializeUpgrades() {
         var storageCellGroup = GuiText.StorageCells.getTranslationKey();
         var portableStorageCellGroup = GuiText.PortableCells.getTranslationKey();
@@ -110,17 +130,17 @@ public class AppliedMekanistics {
             var cell = AMItems.get(tier);
             var portableCell = AMItems.getPortableCell(tier);
 
-            Upgrades.add(AEItems.INVERTER_CARD, cell, 1, storageCellGroup);
-            Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, storageCellGroup);
-            Upgrades.add(AEItems.VOID_CARD, cell, 1, storageCellGroup);
+            Upgrades.add(AEItems.INVERTER_CARD, cell::get, 1, storageCellGroup);
+            Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell::get, 1, storageCellGroup);
+            Upgrades.add(AEItems.VOID_CARD, cell::get, 1, storageCellGroup);
 
-            Upgrades.add(AEItems.INVERTER_CARD, portableCell, 1, portableStorageCellGroup);
-            Upgrades.add(AEItems.ENERGY_CARD, portableCell, 2, portableStorageCellGroup);
+            Upgrades.add(AEItems.INVERTER_CARD, portableCell::get, 1, portableStorageCellGroup);
+            Upgrades.add(AEItems.ENERGY_CARD, portableCell::get, 2, portableStorageCellGroup);
         }
     }
 
     private void initializeAttunement() {
-        P2PTunnelAttunement.registerAttunementTag(AMItems.CHEMICAL_P2P_TUNNEL);
+        P2PTunnelAttunement.registerAttunementTag(AMItems.CHEMICAL_P2P_TUNNEL::get);
     }
 
     private static <T> void registerGenericInvAdapter(RegisterCapabilitiesEvent event, Block block,

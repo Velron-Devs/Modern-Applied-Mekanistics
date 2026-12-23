@@ -1,5 +1,6 @@
 package velrondevs.appmek;
 
+import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -14,11 +15,13 @@ import velrondevs.appmek.item.ChemicalPortableCellItem;
 import velrondevs.appmek.item.ChemicalStorageCell;
 import velrondevs.appmek.pattern.provider.MekanisticPatternProviderPart;
 
+import appeng.api.parts.PartModels;
 import appeng.block.AEBaseBlock;
 import appeng.block.AEBaseBlockItem;
 import appeng.items.AEBaseItem;
 import appeng.items.materials.MaterialItem;
 import appeng.items.parts.PartItem;
+import appeng.items.parts.PartModelsHelper;
 import appeng.items.storage.StorageTier;
 
 public class AMItems {
@@ -30,6 +33,14 @@ public class AMItems {
     public static void initialize(IEventBus bus) {
         TABS.register(bus);
         ITEMS.register(bus);
+    }
+
+    private static Item basic() {
+        return new MaterialItem(properties());
+    }
+
+    private static Item.Properties properties() {
+        return new Item.Properties();
     }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = TABS.register("main",
@@ -53,53 +64,58 @@ public class AMItems {
                     })
                     .build());
 
-    public static final DeferredItem<Item> CHEMICAL_CELL_HOUSING = ITEMS.registerItem("chemical_cell_housing",
-            MaterialItem::new);
+    public static final DeferredItem<Item> CHEMICAL_CELL_HOUSING = ITEMS.register("chemical_cell_housing",
+            AMItems::basic);
 
-    public static final DeferredItem<Item> CHEMICAL_CELL_1K = registerCell("chemical_storage_cell_1k",
-            StorageTier.SIZE_1K);
-    public static final DeferredItem<Item> CHEMICAL_CELL_4K = registerCell("chemical_storage_cell_4k",
-            StorageTier.SIZE_4K);
-    public static final DeferredItem<Item> CHEMICAL_CELL_16K = registerCell("chemical_storage_cell_16k",
-            StorageTier.SIZE_16K);
-    public static final DeferredItem<Item> CHEMICAL_CELL_64K = registerCell("chemical_storage_cell_64k",
-            StorageTier.SIZE_64K);
-    public static final DeferredItem<Item> CHEMICAL_CELL_256K = registerCell("chemical_storage_cell_256k",
-            StorageTier.SIZE_256K);
+    public static final DeferredItem<Item> CHEMICAL_CELL_1K = ITEMS.register("chemical_storage_cell_1k",
+            () -> new ChemicalStorageCell(properties().stacksTo(1), StorageTier.SIZE_1K));
+    public static final DeferredItem<Item> CHEMICAL_CELL_4K = ITEMS.register("chemical_storage_cell_4k",
+            () -> new ChemicalStorageCell(properties().stacksTo(1), StorageTier.SIZE_4K));
+    public static final DeferredItem<Item> CHEMICAL_CELL_16K = ITEMS.register("chemical_storage_cell_16k",
+            () -> new ChemicalStorageCell(properties().stacksTo(1), StorageTier.SIZE_16K));
+    public static final DeferredItem<Item> CHEMICAL_CELL_64K = ITEMS.register("chemical_storage_cell_64k",
+            () -> new ChemicalStorageCell(properties().stacksTo(1), StorageTier.SIZE_64K));
+    public static final DeferredItem<Item> CHEMICAL_CELL_256K = ITEMS.register("chemical_storage_cell_256k",
+            () -> new ChemicalStorageCell(properties().stacksTo(1), StorageTier.SIZE_256K));
 
-    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_1K = registerPortableCell(
-            "portable_chemical_cell_1k", StorageTier.SIZE_1K);
-    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_4K = registerPortableCell(
-            "portable_chemical_cell_4k", StorageTier.SIZE_4K);
-    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_16K = registerPortableCell(
-            "portable_chemical_cell_16k", StorageTier.SIZE_16K);
-    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_64K = registerPortableCell(
-            "portable_chemical_cell_64k", StorageTier.SIZE_64K);
-    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_256K = registerPortableCell(
-            "portable_chemical_cell_256k", StorageTier.SIZE_256K);
+    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_1K = ITEMS.register(
+            "portable_chemical_cell_1k",
+            () -> new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, StorageTier.SIZE_1K,
+                    properties().stacksTo(1), 0x80caff));
+    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_4K = ITEMS.register(
+            "portable_chemical_cell_4k",
+            () -> new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, StorageTier.SIZE_4K,
+                    properties().stacksTo(1), 0x80caff));
+    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_16K = ITEMS.register(
+            "portable_chemical_cell_16k",
+            () -> new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, StorageTier.SIZE_16K,
+                    properties().stacksTo(1), 0x80caff));
+    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_64K = ITEMS.register(
+            "portable_chemical_cell_64k",
+            () -> new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, StorageTier.SIZE_64K,
+                    properties().stacksTo(1), 0x80caff));
+    public static final DeferredItem<Item> PORTABLE_CHEMICAL_CELL_256K = ITEMS.register(
+            "portable_chemical_cell_256k",
+            () -> new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, StorageTier.SIZE_256K,
+                    properties().stacksTo(1), 0x80caff));
 
-    public static final DeferredItem<PartItem<ChemicalP2PTunnelPart>> CHEMICAL_P2P_TUNNEL = ITEMS.registerItem(
-            "chemical_p2p_tunnel",
-            properties -> new PartItem<>(properties, ChemicalP2PTunnelPart.class, ChemicalP2PTunnelPart::new));
+    public static final DeferredItem<PartItem<ChemicalP2PTunnelPart>> CHEMICAL_P2P_TUNNEL = Util.make(() -> {
+        PartModels.registerModels(PartModelsHelper.createModels(ChemicalP2PTunnelPart.class));
+        return ITEMS.register("chemical_p2p_tunnel",
+                () -> new PartItem<>(properties(), ChemicalP2PTunnelPart.class, ChemicalP2PTunnelPart::new));
+    });
 
-    public static final DeferredItem<AEBaseBlockItem> MEKANISTIC_PATTERN_PROVIDER = ITEMS.registerItem(
+    public static final DeferredItem<AEBaseBlockItem> MEKANISTIC_PATTERN_PROVIDER = ITEMS.register(
             "mekanistic_pattern_provider",
-            properties -> new AEBaseBlockItem(AMBlocks.MEKANISTIC_PATTERN_PROVIDER.get(),
-                    properties.useBlockDescriptionPrefix()));
+            () -> new AEBaseBlockItem(AMBlocks.MEKANISTIC_PATTERN_PROVIDER.get(), properties()));
 
-    public static final DeferredItem<PartItem<MekanisticPatternProviderPart>> MEKANISTIC_PATTERN_PROVIDER_PART = ITEMS
-            .registerItem("cable_mekanistic_pattern_provider", properties -> new PartItem<>(
-                    properties.overrideDescription("block.appmek.mekanistic_pattern_provider"),
-                    MekanisticPatternProviderPart.class, MekanisticPatternProviderPart::new));
-
-    private static DeferredItem<Item> registerCell(String name, StorageTier tier) {
-        return ITEMS.registerItem(name, properties -> new ChemicalStorageCell(properties.stacksTo(1), tier));
-    }
-
-    private static DeferredItem<Item> registerPortableCell(String name, StorageTier tier) {
-        return ITEMS.registerItem(name, properties -> new ChemicalPortableCellItem(18,
-                AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, tier, properties.stacksTo(1), 0x80caff));
-    }
+    public static final DeferredItem<PartItem<MekanisticPatternProviderPart>> MEKANISTIC_PATTERN_PROVIDER_PART = Util
+            .make(() -> {
+                PartModels.registerModels(PartModelsHelper.createModels(MekanisticPatternProviderPart.class));
+                return ITEMS.register("cable_mekanistic_pattern_provider",
+                        () -> new PartItem<>(properties(), MekanisticPatternProviderPart.class,
+                                MekanisticPatternProviderPart::new));
+            });
 
     public static DeferredItem<Item> get(Tier tier) {
         return switch (tier) {

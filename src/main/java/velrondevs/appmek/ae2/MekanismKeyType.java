@@ -5,9 +5,10 @@ import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.storage.ValueInput;
 
 import velrondevs.appmek.AMText;
 import velrondevs.appmek.AppliedMekanistics;
@@ -50,8 +51,8 @@ public class MekanismKeyType extends AEKeyType {
     }
 
     @Override
-    public AEKey loadKeyFromTag(ValueInput input) {
-        return MekanismKey.fromTag(input);
+    public AEKey loadKeyFromTag(HolderLookup.Provider registries, CompoundTag tag) {
+        return MekanismKey.fromTag(registries, tag);
     }
 
     // Copied from AEFluidKey
@@ -62,7 +63,7 @@ public class MekanismKeyType extends AEKeyType {
 
     @Override
     public Stream<TagKey<?>> getTagNames() {
-        return MekanismAPI.CHEMICAL_REGISTRY.listTagIds().map(t -> t);
+        return MekanismAPI.CHEMICAL_REGISTRY.getTagNames().map(t -> t);
     }
 
     // Copied from AEFluidKey

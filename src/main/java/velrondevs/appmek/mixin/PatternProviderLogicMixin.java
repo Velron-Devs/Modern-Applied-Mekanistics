@@ -13,12 +13,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.mojang.serialization.Codec;
-
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 import velrondevs.appmek.AMComponents;
 import velrondevs.appmek.pattern.PatternFaces;
@@ -324,16 +322,20 @@ public abstract class PatternProviderLogicMixin {
     }
 
     @Inject(method = "writeToNBT", at = @At("TAIL"))
-    private void appmek$writeToNBT(ValueOutput output, CallbackInfo ci) {
+    private void appmek$writeToNBT(CompoundTag output, HolderLookup.Provider registries, CallbackInfo ci) {
         if (!appmek$sendFaces.isEmpty()) {
-            output.store(APPMEK_NBT_SEND_FACES, Codec.INT.listOf(), appmek$sendFaces);
+            output.putIntArray(APPMEK_NBT_SEND_FACES, appmek$sendFaces.stream().mapToInt(Integer::intValue).toArray());
         }
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"))
-    private void appmek$readFromNBT(ValueInput input, CallbackInfo ci) {
+    private void appmek$readFromNBT(CompoundTag input, HolderLookup.Provider registries, CallbackInfo ci) {
         appmek$sendFaces.clear();
-        input.read(APPMEK_NBT_SEND_FACES, Codec.INT.listOf()).ifPresent(appmek$sendFaces::addAll);
+        if (input.contains(APPMEK_NBT_SEND_FACES)) {
+            for (int face : input.getIntArray(APPMEK_NBT_SEND_FACES)) {
+                appmek$sendFaces.add(face);
+            }
+        }
         if (appmek$sendFaces.size() != sendList.size()) {
             appmek$sendFaces.clear();
         }

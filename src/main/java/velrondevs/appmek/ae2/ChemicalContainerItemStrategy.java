@@ -3,6 +3,7 @@ package velrondevs.appmek.ae2;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +69,7 @@ public class ChemicalContainerItemStrategy implements ContainerItemStrategy<Meka
             return 0L;
         }
 
-        return handler.extractChemical(what.withAmount(amount), Action.get(mode == Actionable.MODULATE))
+        return handler.extractChemical(what.withAmount(amount), Action.fromFluidAction(mode.getFluidAction()))
                 .getAmount();
     }
 
@@ -80,18 +81,18 @@ public class ChemicalContainerItemStrategy implements ContainerItemStrategy<Meka
             return 0L;
         }
 
-        return amount - handler.insertChemical(what.withAmount(amount), Action.get(mode == Actionable.MODULATE))
+        return amount - handler.insertChemical(what.withAmount(amount), Action.fromFluidAction(mode.getFluidAction()))
                 .getAmount();
     }
 
     @Override
     public void playFillSound(Player player, MekanismKey what) {
-        player.playSound(SoundEvents.BUCKET_FILL);
+        player.playNotifySound(SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     @Override
     public void playEmptySound(Player player, MekanismKey what) {
-        player.playSound(SoundEvents.BUCKET_EMPTY);
+        player.playNotifySound(SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     @Override

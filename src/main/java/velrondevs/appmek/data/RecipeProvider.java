@@ -7,16 +7,15 @@ import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -32,21 +31,21 @@ import appeng.recipes.game.StorageCellUpgradeRecipe;
 
 public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
 
-    public RecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public RecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider);
     }
 
     @Override
-    protected void buildRecipes() {
-        shaped(RecipeCategory.MISC, AMItems.CHEMICAL_CELL_HOUSING.get())
+    protected void buildRecipes(RecipeOutput output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AMItems.CHEMICAL_CELL_HOUSING::get)
                 .pattern("QRQ")
                 .pattern("R R")
                 .pattern("OOO")
                 .define('Q', AEBlocks.QUARTZ_GLASS)
                 .define('R', Tags.Items.DUSTS_REDSTONE)
-                .define('O', ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/osmium")))
+                .define('O', ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/osmium")))
                 .unlockedBy("has_dusts/redstone", has(Tags.Items.DUSTS_REDSTONE))
-                .save(output, key(AppliedMekanistics.id("chemical_cell_housing")));
+                .save(output, AppliedMekanistics.id("chemical_cell_housing"));
 
         var housing = AMItems.CHEMICAL_CELL_HOUSING.get();
 
@@ -61,13 +60,13 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
 
             var tierName = tier.toString().toLowerCase(Locale.ROOT);
 
-            shapeless(RecipeCategory.MISC, AMItems.get(tier).get())
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.get(tier)::get)
                     .requires(housing)
                     .requires(cellComponent)
                     .unlockedBy("has_cell_component" + tierName, has(cellComponent))
                     .unlockedBy("has_chemical_housing", has(housing))
                     .save(output);
-            shapeless(RecipeCategory.MISC, AMItems.getPortableCell(tier).get())
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.getPortableCell(tier)::get)
                     .requires(AEBlocks.ME_CHEST)
                     .requires(cellComponent)
                     .requires(AEBlocks.ENERGY_CELL)
@@ -77,10 +76,9 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                     .save(output);
         }
 
-        mekanisticPatternProvider();
-
         // Copied from ae2 UpgradeRecipes.java
         storageCellUpgradeRecipes(
+                output,
                 List.of(
                         new CellUpgradeTier("1k", AMItems.CHEMICAL_CELL_1K, AEItems.CELL_COMPONENT_1K),
                         new CellUpgradeTier("4k", AMItems.CHEMICAL_CELL_4K, AEItems.CELL_COMPONENT_4K),
@@ -89,6 +87,7 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                         new CellUpgradeTier("256k", AMItems.CHEMICAL_CELL_256K, AEItems.CELL_COMPONENT_256K)),
                 List.of(AMItems.CHEMICAL_CELL_HOUSING));
         storageCellUpgradeRecipes(
+                output,
                 List.of(
                         new CellUpgradeTier("1k", AMItems.PORTABLE_CHEMICAL_CELL_1K, AEItems.CELL_COMPONENT_1K),
                         new CellUpgradeTier("4k", AMItems.PORTABLE_CHEMICAL_CELL_4K, AEItems.CELL_COMPONENT_4K),
@@ -96,43 +95,46 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                         new CellUpgradeTier("64k", AMItems.PORTABLE_CHEMICAL_CELL_64K, AEItems.CELL_COMPONENT_64K),
                         new CellUpgradeTier("256k", AMItems.PORTABLE_CHEMICAL_CELL_256K, AEItems.CELL_COMPONENT_256K)),
                 List.of(AEBlocks.ME_CHEST, AEBlocks.ENERGY_CELL, AMItems.CHEMICAL_CELL_HOUSING));
+
+        mekanisticPatternProvider(output);
     }
 
     /**
      * Mekanism's steel casing is the shell of every Mekanism machine, so it is what turns an AE2 pattern provider into
      * one that knows how to talk to them. Block and cable part are interchangeable, like AE2's.
      */
-    private void mekanisticPatternProvider() {
-        var steelCasing = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("mekanism", "steel_casing"));
+    private void mekanisticPatternProvider(RecipeOutput output) {
+        var steelCasing = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("mekanism", "steel_casing"));
 
-        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
                 .requires(AEBlocks.PATTERN_PROVIDER)
                 .requires(steelCasing)
                 .unlockedBy("has_pattern_provider", has(AEBlocks.PATTERN_PROVIDER))
-                .save(output, key(AppliedMekanistics.id("mekanistic_pattern_provider")));
-        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
+                .save(output, AppliedMekanistics.id("mekanistic_pattern_provider"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
                 .requires(AEParts.PATTERN_PROVIDER)
                 .requires(steelCasing)
                 .unlockedBy("has_cable_pattern_provider", has(AEParts.PATTERN_PROVIDER))
-                .save(output, key(AppliedMekanistics.id("cable_mekanistic_pattern_provider")));
-        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
+                .save(output, AppliedMekanistics.id("cable_mekanistic_pattern_provider"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
                 .requires(AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
                 .unlockedBy("has_cable_mekanistic_pattern_provider", has(AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get()))
-                .save(output, key(AppliedMekanistics.id("mekanistic_pattern_provider_from_part")));
-        shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
+                .save(output, AppliedMekanistics.id("mekanistic_pattern_provider_from_part"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, AMItems.MEKANISTIC_PATTERN_PROVIDER_PART.get())
                 .requires(AMItems.MEKANISTIC_PATTERN_PROVIDER.get())
                 .unlockedBy("has_mekanistic_pattern_provider", has(AMItems.MEKANISTIC_PATTERN_PROVIDER.get()))
-                .save(output, key(AppliedMekanistics.id("cable_mekanistic_pattern_provider_from_block")));
+                .save(output, AppliedMekanistics.id("cable_mekanistic_pattern_provider_from_block"));
     }
 
-    private void storageCellUpgradeRecipes(List<CellUpgradeTier> tiers, List<ItemLike> additionalDisassemblyItems) {
+    private void storageCellUpgradeRecipes(RecipeOutput output, List<CellUpgradeTier> tiers,
+            List<ItemLike> additionalDisassemblyItems) {
         for (int i = 0; i < tiers.size(); i++) {
             var fromTier = tiers.get(i);
             var inputCell = fromTier.cell().asItem();
             var inputId = fromTier.cell().getId();
             var resultComponent = fromTier.component().asItem();
 
-            cellDisassembly(additionalDisassemblyItems, fromTier);
+            cellDisassembly(output, additionalDisassemblyItems, fromTier);
 
             // Allow a direct upgrade to any higher tier
             for (int j = i + 1; j < tiers.size(); j++) {
@@ -143,7 +145,7 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                 var recipeId = inputId.withPath(path -> "upgrade/" + path + "_to_" + toTier.suffix);
 
                 output.accept(
-                        key(recipeId),
+                        recipeId,
                         new StorageCellUpgradeRecipe(
                                 inputCell, inputComponent,
                                 resultCell, resultComponent),
@@ -152,43 +154,21 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
         }
     }
 
-    private void cellDisassembly(List<ItemLike> additionalReturn, CellUpgradeTier tier) {
-        List<ItemStackTemplate> results = new ArrayList<>();
+    private void cellDisassembly(RecipeOutput consumer, List<ItemLike> additionalReturn, CellUpgradeTier tier) {
+        List<ItemStack> results = new ArrayList<>();
         for (var itemLike : additionalReturn) {
-            results.add(new ItemStackTemplate(itemLike.asItem()));
+            results.add(itemLike.asItem().getDefaultInstance());
         }
-        results.add(new ItemStackTemplate(tier.component.asItem()));
+        results.add(tier.component.asItem().getDefaultInstance());
 
-        output.accept(
-                key(tier.cell.getId().withPrefix("cell_upgrade/")),
+        consumer.accept(
+                tier.cell.getId().withPrefix("cell_upgrade/"),
                 new StorageCellDisassemblyRecipe(
                         tier.cell.asItem(),
                         results),
                 null);
     }
 
-    private static ResourceKey<Recipe<?>> key(Identifier id) {
-        return ResourceKey.create(Registries.RECIPE, id);
-    }
-
     record CellUpgradeTier(String suffix, DeferredItem<Item> cell, ItemLike component) {
-    }
-
-    public static final class Runner extends net.minecraft.data.recipes.RecipeProvider.Runner {
-
-        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-            super(packOutput, registries);
-        }
-
-        @Override
-        protected net.minecraft.data.recipes.RecipeProvider createRecipeProvider(HolderLookup.Provider registries,
-                RecipeOutput output) {
-            return new RecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Applied Mekanistics Recipes";
-        }
     }
 }

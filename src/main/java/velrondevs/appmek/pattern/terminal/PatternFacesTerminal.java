@@ -1,13 +1,9 @@
 package velrondevs.appmek.pattern.terminal;
 
 import net.minecraft.core.Direction;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 
-import io.netty.buffer.ByteBuf;
 import velrondevs.appmek.pattern.PatternFaces;
 
-import appeng.menu.guisync.ClientActionKey;
 
 /**
  * Constants and helpers shared by the Pattern Encoding Terminal mixins (logic, menu and screen).
@@ -23,9 +19,8 @@ public final class PatternFacesTerminal {
     public static final int SYNC_FACES = 4821;
     public static final int SYNC_MEKANISTIC = 4822;
 
-    public static final ClientActionKey<Void> ACTION_SET_MEKANISTIC = new ClientActionKey<>("appmekSetMekanistic");
-    public static final ClientActionKey<Integer> ACTION_SET_FACE = new ClientActionKey<>("appmekSetFace");
-    public static final StreamCodec<ByteBuf, Integer> FACE_CODEC = ByteBufCodecs.VAR_INT;
+    public static final String ACTION_SET_MEKANISTIC = "appmekSetMekanistic";
+    public static final String ACTION_SET_FACE = "appmekSetFace";
 
     /** Order used when cycling: none, then the 6 directions by their 3D data value. */
     public static final int FACE_COUNT = 7;

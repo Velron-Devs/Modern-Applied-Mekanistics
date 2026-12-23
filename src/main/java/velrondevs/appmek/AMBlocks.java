@@ -27,7 +27,7 @@ public class AMBlocks {
     }
 
     public static final DeferredBlock<MekanisticPatternProviderBlock> MEKANISTIC_PATTERN_PROVIDER = BLOCKS
-            .registerBlock("mekanistic_pattern_provider", MekanisticPatternProviderBlock::new);
+            .register("mekanistic_pattern_provider", MekanisticPatternProviderBlock::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MekanisticPatternProviderBlockEntity>> MEKANISTIC_PATTERN_PROVIDER_ENTITY = BLOCK_ENTITIES
             .register("mekanistic_pattern_provider", AMBlocks::createMekanisticPatternProviderType);
@@ -36,8 +36,8 @@ public class AMBlocks {
     private static BlockEntityType<MekanisticPatternProviderBlockEntity> createMekanisticPatternProviderType() {
         var typeHolder = new AtomicReference<BlockEntityType<MekanisticPatternProviderBlockEntity>>();
         var block = MEKANISTIC_PATTERN_PROVIDER.get();
-        var type = new BlockEntityType<>(
-                (pos, state) -> new MekanisticPatternProviderBlockEntity(typeHolder.get(), pos, state), block);
+        var type = BlockEntityType.Builder.of(
+                (pos, state) -> new MekanisticPatternProviderBlockEntity(typeHolder.get(), pos, state), block).build(null);
         typeHolder.setPlain(type);
 
         AEBaseBlockEntity.registerBlockEntityItem(type, AMItems.MEKANISTIC_PATTERN_PROVIDER.get());

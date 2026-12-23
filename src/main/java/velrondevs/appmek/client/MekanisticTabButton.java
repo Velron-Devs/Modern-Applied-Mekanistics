@@ -3,11 +3,11 @@ package velrondevs.appmek.client;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import appeng.client.gui.widgets.TabButton;
-import appeng.util.Icon;
+import appeng.client.gui.Icon;
 
 /**
  * "Mekanistic" tab of the Pattern Encoding Terminal. It is drawn like the vanilla AE2 mode tabs, with a radiation
@@ -35,8 +35,8 @@ public class MekanisticTabButton extends TabButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partial);
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partial);
         if (!this.visible) {
             return;
         }

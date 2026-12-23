@@ -1,21 +1,23 @@
 package velrondevs.appmek.data;
 
-import java.util.List;
-
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
-import velrondevs.appmek.AppliedMekanistics;
-
-import appeng.datagen.providers.models.AE2ModelProvider;
 
 public class MekAE2DataGenerators {
 
-    public static void onGatherData(GatherDataEvent.Client event) {
-        event.createProvider(ItemTagsProvider::new);
-        event.createProvider(BlockTagsProvider::new);
-        event.createProvider(MekanisticLootTableProvider::new);
-        event.createProvider(RecipeProvider.Runner::new);
-        event.createProvider(output -> new AE2ModelProvider(output, AppliedMekanistics.ID,
-                List.of(ItemModelProvider::new, MekanisticProviderModelProvider::new)));
+    public static void onGatherData(GatherDataEvent event) {
+        var generator = event.getGenerator();
+        var packOutput = generator.getPackOutput();
+        var lookupProvider = event.getLookupProvider();
+        var existingFileHelper = event.getExistingFileHelper();
+
+        var blockTagsProvider = new BlockTagsProvider(packOutput, lookupProvider, existingFileHelper);
+        generator.addProvider(true, blockTagsProvider);
+        generator.addProvider(true, new ItemTagsProvider(packOutput, lookupProvider,
+                blockTagsProvider.contentsGetter(), existingFileHelper));
+
+        generator.addProvider(true, new ItemModelProvider(packOutput, existingFileHelper));
+        generator.addProvider(true, new MekanisticBlockStateProvider(packOutput, existingFileHelper));
+        generator.addProvider(true, new MekanisticLootTableProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new RecipeProvider(packOutput, lookupProvider));
     }
 }

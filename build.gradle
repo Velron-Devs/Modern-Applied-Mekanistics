@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.143'
 }
 
 version = mcversion + "-" + mod_version + "-" + tag_lanzador
@@ -14,13 +14,17 @@ base {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
 neoForge {
     // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
     version = neoversion
+
+    accessTransformers {
+        file('src/main/resources/META-INF/accesstransformer.cfg')
+    }
 
     runs {
         client {
@@ -43,16 +47,10 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
 
-        clientData {
-            clientData()
-            programArguments.addAll '--mod', mod_id, '--all',
-                                    '--output', file('src/generated/resources/').getAbsolutePath(),
-                                    '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-
-        serverData {
-            serverData()
-            programArguments.addAll '--mod', mod_id, '--all',
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id,
+                                    '--all',
                                     '--output', file('src/generated/resources/').getAbsolutePath(),
                                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
@@ -75,7 +73,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 repositories {
     mavenCentral()
 
-    // modern mekanism (servido por JitPack desde Modern-Mods/Modern-Mekanism)
+    // Modern Mekanism (propio, servido por JitPack desde Modern-Mods/Modern-Mekanism)
     maven {
         name = "JitPack"
         url = "https://jitpack.io"
@@ -84,6 +82,14 @@ repositories {
         }
     }
 
+    // Maven local: coordenada de Modern Mekanism 1.21.1 mientras no tenga tag en JitPack
+    mavenLocal {
+        content {
+            includeGroup "velrondevs.mekanismmodern"
+        }
+    }
+
+    // ae2, guideme
     maven {
         name = "NeoForged"
         url = "https://maven.neoforged.net/releases"
@@ -92,6 +98,7 @@ repositories {
         }
     }
 
+    // jade, ae2 jei integration
     maven {
         name = "Curse Maven"
         url = "https://cursemaven.com"
@@ -110,22 +117,12 @@ repositories {
         }
     }
 
-    // rei
+    // emi
     maven {
-        name = "Shedaniel"
-        url = "https://maven.shedaniel.me"
+        name = "TerraformersMC"
+        url = "https://maven.terraformersmc.com/"
         content {
-            includeGroupAndSubgroups "me.shedaniel"
-            includeGroupAndSubgroups "dev.architectury"
-        }
-    }
-
-    // rrv
-    maven {
-        name = "Cassian's Maven"
-        url = "https://maven.cassian.cc"
-        content {
-            includeGroupAndSubgroups "cc.cassian"
+            includeGroup "dev.emi"
         }
     }
 }
@@ -133,25 +130,22 @@ repositories {
 dependencies {
     // ae2 (usamos internals de AE2, por eso no se usa el classifier api)
     implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+
+    // guideme
     implementation "org.appliedenergistics:guideme:${guideme_version}"
 
-    // modern mekanism (api para compilar, all para el runtime de desarrollo)
-    compileOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:api"
-    runtimeOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:all"
+    // modern mekanism 1.21.1 (api para compilar, all para el runtime de desarrollo)
+    compileOnly "${modern_mekanism_dep}:api"
+    runtimeOnly "${modern_mekanism_dep}:all"
 
-    // recipe viewer en dev (jei por defecto; jei | rei | rrv | none)
-    if (runtime_itemlist_mod == "jei") {
-        implementation "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
-    } else {
-        compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
-        if (runtime_itemlist_mod == "rei") {
-            runtimeOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
-        } else if (runtime_itemlist_mod == "rrv") {
-            runtimeOnly "cc.cassian.rrv:reliable-recipe-viewer-neoforge:${rrv_version}"
-        } else if (runtime_itemlist_mod != "none") {
-            throw new GradleException("Invalid runtime_itemlist_mod value: " + runtime_itemlist_mod)
-        }
-    }
+    // jei (runtime en dev)
+    implementation "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
+
+    // ae2 jei integration
+    implementation "curse.maven:ae2-jei-integration-1074338:${jei_ae2_integration_id}"
+
+    // emi
+    compileOnly "dev.emi:emi-neoforge:${emi_version}"
 
     // jade
     compileOnly "curse.maven:jade-324717:${jade_id}"
@@ -204,10 +198,6 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
-            groupId = project.group
-            artifactId = project.base.archivesName.get()
-            // Same shape as the JitPack tag: <modversion>-<loader>-<mcversion>
-            version = "${mod_version}-${tag_lanzador.toLowerCase()}-${mcversion}"
         }
     }
     repositories {

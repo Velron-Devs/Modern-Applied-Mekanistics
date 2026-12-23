@@ -82,7 +82,7 @@ public class QioStorageAdapter<DASHBOARD extends BlockEntity & IQIOComponent & I
                 return 0;
             }
 
-            return freq.massInsert(itemKey.toStack(), amount, Action.get(!mode.isSimulate()));
+            return freq.massInsert(itemKey.toStack(), amount, Action.fromFluidAction(mode.getFluidAction()));
         }
 
         return 0;
@@ -97,7 +97,7 @@ public class QioStorageAdapter<DASHBOARD extends BlockEntity & IQIOComponent & I
                 return 0;
             }
 
-            return freq.massExtract(itemKey.toStack(), amount, Action.get(!mode.isSimulate()));
+            return freq.massExtract(itemKey.toStack(), amount, Action.fromFluidAction(mode.getFluidAction()));
         }
 
         return 0;

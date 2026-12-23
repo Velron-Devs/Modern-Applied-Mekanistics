@@ -1,6 +1,7 @@
 ## 1.0.1
 
 ### Changes
+- Port to Minecraft 26.2 (NeoForge 26.2.0.95, Java 25) on top of Applied Energistics 2 26.2.1-alpha.
 - New Mekanistic Pattern Provider (block and cable part): works like AE2's Pattern Provider, but a processing pattern can choose the face of the target machine each input is inserted through. Made for normal Mekanism machines with per-side configuration.
 - Pattern Encoding Terminal: new radiation-green button, only in Processing mode and with no extra item, to choose the face of each input. The choice is saved in the pattern itself; normal providers ignore it.
 - Green radiation textures for the new provider (block, part and item).

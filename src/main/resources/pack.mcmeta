@@ -1,5 +1,7 @@
 {
   "pack": {
-    "description": "Resources for Applied Mekanistics"
+    "description": "Resources for Applied Mekanistics",
+    "min_format": [88, 0],
+    "max_format": [107, 0]
   }
 }

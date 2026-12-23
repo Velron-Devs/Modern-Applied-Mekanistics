@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version = mcversion + "-" + mod_version + "-" + tag_lanzador
@@ -75,6 +75,15 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 repositories {
     mavenCentral()
 
+    // modern mekanism 26.2: publicado en mavenLocal desde Modern-Mekanism-26.2 (publishToMavenLocal).
+    // OJO: al etiquetar Modern Mekanism 26.2 en JitPack hay que volver a la coordenada JitPack
+    // com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7 (modern_mekanism_group/artifact/version en gradle.properties).
+    mavenLocal {
+        content {
+            includeGroup "velrondevs.mekanismmodern"
+        }
+    }
+
     // modern mekanism (servido por JitPack desde Modern-Mods/Modern-Mekanism)
     maven {
         name = "JitPack"
@@ -136,8 +145,8 @@ dependencies {
     implementation "org.appliedenergistics:guideme:${guideme_version}"
 
     // modern mekanism (api para compilar, all para el runtime de desarrollo)
-    compileOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:api"
-    runtimeOnly "${modern_mekanism_group}:Modern-Mekanism:${modern_mekanism_version}:all"
+    compileOnly "${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:api"
+    runtimeOnly "${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:all"
 
     // recipe viewer en dev (jei por defecto; jei | rei | rrv | none)
     if (runtime_itemlist_mod == "jei") {

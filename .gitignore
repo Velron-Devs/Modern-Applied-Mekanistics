@@ -8,3 +8,6 @@ repo/
 docs/PORTING.md
 docs/UPDATE-*.md
 docs/diagnostico-*
+src/generated/resources/.cache/
+texturas-preview/
+.cache/

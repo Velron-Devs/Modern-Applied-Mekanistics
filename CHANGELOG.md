@@ -6,7 +6,7 @@
 - Pattern Encoding Terminal: new radiation-green button, only in Processing mode and with no extra item, to choose the face of each input. The choice is saved in the pattern itself; normal providers ignore it.
 - Green radiation textures for the new provider (block, part and item).
 - Package renamed to `velrondevs.appmek`.
-- Development now runs on Modern Mekanism 10.8.7, which accepts Applied Mekanistics 1.0.0 or higher.
+- Development now runs on Modern Mekanism 10.8.8, which accepts Applied Mekanistics 1.0.0 or higher.
 
 ## 1.0.0
 

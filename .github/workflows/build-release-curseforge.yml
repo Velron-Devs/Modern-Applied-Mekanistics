@@ -64,7 +64,7 @@ jobs:
 
       # Modern Mekanism is resolved from JitPack (com.github.Modern-Mods:Modern-Mekanism), see build.gradle
       - name: Generate data
-        run: ./gradlew runClientData
+        run: ./gradlew runData
 
       - name: Build
         run: ./gradlew build

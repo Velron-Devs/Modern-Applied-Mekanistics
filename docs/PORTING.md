@@ -11,7 +11,7 @@ No se reutilizo `mod_load_version` (la base 1.0.1 ya usa `mod_version` directame
 ## Cambios
 - `gradle.properties`: mcversion 26.2, rango `[26.2,26.3)`, NeoForge 26.2.0.95 (el mismo que usa el port de Modern Mekanism 26.2),
   AE2 y GuideME 26.2.1-alpha, JEI 30.48.0.244, REI 26.2.821, RRV 9.0.4+26.2, Jade CurseMaven file id 8755115,
-  Modern Mekanism `26.2-10.8.7` (`mekanism_version=10.8.7`). `mod_version` sigue en 1.0.1.
+  Modern Mekanism `26.2-10.8.7` (`mekanism_version=10.8.7`). `mod_version` 2.0.0 (version de los addons portados a 26.2 y 1.21.1).
 - `build.gradle`: solo ModDevGradle 2.0.150 (la estructura del template no cambia).
 - `pack.mcmeta`: `min_format [88,0]` / `max_format [107,0]`.
 - Datagen: `KeyTagProvider` ya no existe en 26.2. `ItemTagsProvider` y `BlockTagsProvider` extienden ahora

@@ -1,4 +1,4 @@
-## 1.0.1
+## 2.0.0
 
 ### Changes
 - Port to Minecraft 26.2 (NeoForge 26.2.0.95, Java 25) on top of Applied Energistics 2 26.2.1-alpha.

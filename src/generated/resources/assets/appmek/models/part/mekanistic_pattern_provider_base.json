@@ -1,0 +1,10 @@
+{
+  "parent": "ae2:part/pattern_provider_base",
+  "textures": {
+    "back": "appmek:part/mekanistic_pattern_provider_back",
+    "front": "appmek:part/mekanistic_pattern_provider",
+    "particle": "appmek:part/mekanistic_pattern_provider_back",
+    "sides": "appmek:part/mekanistic_pattern_provider_sides",
+    "sidesStatus": "ae2:part/monitor_sides_status"
+  }
+}

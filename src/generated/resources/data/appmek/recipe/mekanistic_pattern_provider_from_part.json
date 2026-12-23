@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "appmek:cable_mekanistic_pattern_provider"
+  ],
+  "result": {
+    "id": "appmek:mekanistic_pattern_provider"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "ae2:block/pattern_provider_oriented",
+  "textures": {
+    "down": "appmek:block/mekanistic_pattern_provider_alternate",
+    "east": "appmek:block/mekanistic_pattern_provider_alternate_arrow",
+    "north": "appmek:block/mekanistic_pattern_provider_alternate_arrow",
+    "particle": "appmek:block/mekanistic_pattern_provider",
+    "south": "appmek:block/mekanistic_pattern_provider_alternate_arrow",
+    "up": "appmek:block/mekanistic_pattern_provider_alternate_front",
+    "west": "appmek:block/mekanistic_pattern_provider_alternate_arrow"
+  }
+}

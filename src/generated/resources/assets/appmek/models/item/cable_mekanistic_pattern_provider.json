@@ -1,0 +1,9 @@
+{
+  "parent": "ae2:item/cable_interface",
+  "textures": {
+    "back": "appmek:part/mekanistic_pattern_provider_back",
+    "front": "appmek:part/mekanistic_pattern_provider",
+    "particle": "appmek:part/mekanistic_pattern_provider",
+    "sides": "appmek:part/mekanistic_pattern_provider_sides"
+  }
+}

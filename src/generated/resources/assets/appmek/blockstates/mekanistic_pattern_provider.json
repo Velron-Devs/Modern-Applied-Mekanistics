@@ -1,0 +1,33 @@
+{
+  "variants": {
+    "push_direction=all": {
+      "model": "appmek:block/mekanistic_pattern_provider"
+    },
+    "push_direction=down": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented",
+      "x": 180
+    },
+    "push_direction=east": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented",
+      "x": 90,
+      "y": 90
+    },
+    "push_direction=north": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented",
+      "x": 90
+    },
+    "push_direction=south": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented",
+      "x": 90,
+      "y": 180
+    },
+    "push_direction=up": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented"
+    },
+    "push_direction=west": {
+      "model": "appmek:block/mekanistic_pattern_provider_oriented",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

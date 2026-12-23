@@ -1,4 +1,4 @@
-## 1.0.1
+## 2.0.0
 
 ### Changes
 - Backport to Minecraft 1.21.1 (NeoForge 21.1.250, Java 21) on top of Applied Energistics 2 19.2.20: Mekanistic Pattern Provider (block and part) and the face selection of the Pattern Encoding Terminal are included, nothing was left out.

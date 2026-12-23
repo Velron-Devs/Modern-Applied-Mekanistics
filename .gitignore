@@ -5,3 +5,6 @@ build/
 libs/
 run/
 repo/
+docs/PORTING.md
+docs/UPDATE-*.md
+docs/diagnostico-*
